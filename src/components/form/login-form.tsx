@@ -1,5 +1,15 @@
 "use client";
+
+import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
+import { Eye, EyeClosed } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { getMe } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -10,17 +20,16 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import siteDetails from "../../config/publicSiteData";
-import Link from "next/link";
+import { Spinner } from "@/components/ui/spinner";
+import siteDetails from "@/config/publicSiteData";
 import { useLogin } from "@/hooks";
-import { useForm } from "@tanstack/react-form";
-import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/apiError";
+import {
+  getRoleDashboardPath,
+  getSafeCallbackUrl,
+  isUserRole,
+} from "@/lib/auth";
 import { userLoginSchema } from "@/validation";
-import { Spinner } from "../ui/spinner";
-import { useState } from "react";
-import { Eye, EyeClosed } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 
 export function LoginForm({
   className,
@@ -32,7 +41,7 @@ export function LoginForm({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const callbackUrl = searchParams.get("callbackUrl");
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
 
   const form = useForm({
     defaultValues: {
@@ -42,36 +51,46 @@ export function LoginForm({
     validators: { onSubmit: userLoginSchema },
     onSubmit: ({ value }) => {
       const loginData = {
-        email: value.email,
+        email: value.email.trim(),
         password: value.password,
       };
+
       login(loginData, {
-        onSuccess: (result) => {
-          toast.success(result.message, {
-            description: "Welcome back",
-          });
+        onSuccess: async (result) => {
+          try {
+            const meResponse = await queryClient.fetchQuery({
+              queryKey: ["user"],
+              queryFn: getMe,
+              staleTime: 0,
+            });
 
-          queryClient.refetchQueries({
-            queryKey: ["user"],
-          });
+            const role = meResponse?.data?.role;
 
-          const redirectTo =
-            callbackUrl?.startsWith("/") &&
-            !callbackUrl.startsWith("//") &&
-            !callbackUrl.includes("\\")
-              ? callbackUrl
-              : "/dashboard";
+            if (!isUserRole(role)) {
+              throw new Error("Unable to determine your account role.");
+            }
 
-          router.replace(redirectTo);
+            toast.success(result?.message ?? "Login successful", {
+              description: "Welcome back",
+            });
+
+            router.replace(callbackUrl ?? getRoleDashboardPath(role));
+            router.refresh();
+          } catch (error) {
+            toast.error("Unable to complete login", {
+              description: getApiErrorMessage(
+                error,
+                "Could not load your account profile. Please try again.",
+              ),
+            });
+          }
         },
-        onError: (error: any) => {
-          const message =
-            error.data?.message ??
-            error.response?._data?.message ??
-            error.message ??
-            "Something went wrong";
+        onError: (error: unknown) => {
           toast.error("Login failed", {
-            description: message,
+            description: getApiErrorMessage(
+              error,
+              "Invalid email or password.",
+            ),
           });
         },
       });
@@ -112,16 +131,19 @@ export function LoginForm({
                     field.state.meta.isTouched && !field.state.meta.isValid;
 
                   return (
-                    <Field>
+                    <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                       <Input
                         id={field.name}
-                        type={field.name}
+                        type="email"
                         name={field.name}
                         placeholder="m@example.com"
-                        aria-invalid={isInvalid}
+                        autoComplete="email"
+                        value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
-                      />{" "}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                      />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
                       )}
@@ -143,16 +165,20 @@ export function LoginForm({
                           id={field.name}
                           name={field.name}
                           type={showPassword ? "text" : "password"}
+                          value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                           onBlur={field.handleBlur}
-                          value={field.state.value}
-                          autoComplete="off"
+                          autoComplete="current-password"
                           aria-invalid={isInvalid}
+                          className="pr-10"
                         />
                         <button
                           className="absolute right-3 top-1/2 -translate-y-1/2"
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
                         >
                           {showPassword ? (
                             <EyeClosed className="size-4" />

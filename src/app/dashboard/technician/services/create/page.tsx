@@ -1,11 +1,10 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
-
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Loader2 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,9 +16,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
 import { useCreateService, useGetCategory } from "@/hooks";
-import { useQueryClient } from "@tanstack/react-query";
+
+type Category = {
+  id: string;
+  name: string;
+};
 
 export default function CreateServicePage() {
   const router = useRouter();
@@ -41,7 +43,7 @@ export default function CreateServicePage() {
   const [duration, setDuration] = useState("");
   const [categoryId, setCategoryId] = useState("");
 
-  const categories = categoryResponse?.data ?? [];
+  const categories: Category[] = categoryResponse?.data ?? [];
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -84,7 +86,6 @@ export default function CreateServicePage() {
           router.push("/dashboard/technician/services");
           router.refresh();
           queryClient.invalidateQueries({ queryKey: ["my-services"] });
-
         },
       },
     );
@@ -165,7 +166,7 @@ export default function CreateServicePage() {
                     : "Select a category"}
                 </option>
 
-                {categories.map((category: any) => (
+                {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
                   </option>

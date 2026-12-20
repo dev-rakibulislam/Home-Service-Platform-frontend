@@ -1,28 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import {
-  CalendarDays,
-  ClipboardList,
-  Clock,
-  CheckCircle2,
-
   ArrowRight,
   CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
   Wrench,
 } from "lucide-react";
-
-
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import type { BookingStatus, TechnicianBooking } from "@/api";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookingStatus, TechnicianBooking } from "@/api";
 import { useGetMyBookings } from "@/hooks";
 
 const statusVariant: Record<
@@ -87,8 +79,7 @@ export default function TechnicianDashboardPage() {
   const recentBookings = [...bookings]
     .sort(
       (a, b) =>
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime(),
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     )
     .slice(0, 5);
 
@@ -101,8 +92,8 @@ export default function TechnicianDashboardPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className="h-28" />
+          {statsConfig.map((item) => (
+            <Skeleton key={item.key} className="h-28" />
           ))}
         </div>
 
@@ -154,12 +145,8 @@ export default function TechnicianDashboardPage() {
             <Card key={item.key}>
               <CardContent className="flex items-center justify-between p-5">
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">
-                    {item.label}
-                  </p>
-                  <p className="text-2xl font-bold">
-                    {stats[item.key]}
-                  </p>
+                  <p className="text-sm text-muted-foreground">{item.label}</p>
+                  <p className="text-2xl font-bold">{stats[item.key]}</p>
                 </div>
 
                 <div className="rounded-md bg-muted p-3">
@@ -191,9 +178,7 @@ export default function TechnicianDashboardPage() {
               </div>
 
               <Button asChild variant="outline" size="sm">
-                <Link href="/dashboard/technician/bookings">
-                  Open
-                </Link>
+                <Link href="/dashboard/technician/bookings">Open</Link>
               </Button>
             </CardContent>
           </Card>
@@ -213,9 +198,7 @@ export default function TechnicianDashboardPage() {
               </div>
 
               <Button asChild variant="outline" size="sm">
-                <Link href="/dashboard/technician/availability">
-                  Open
-                </Link>
+                <Link href="/dashboard/technician/availability">Open</Link>
               </Button>
             </CardContent>
           </Card>
@@ -258,9 +241,7 @@ export default function TechnicianDashboardPage() {
                     className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="space-y-1">
-                      <p className="font-medium">
-                        {booking.service.name}
-                      </p>
+                      <p className="font-medium">{booking.service.name}</p>
 
                       <p className="text-sm text-muted-foreground">
                         {booking.customer.name}
@@ -271,7 +252,10 @@ export default function TechnicianDashboardPage() {
                         <span>{formatDate(booking.bookingDate)}</span>
                         <span>•</span>
                         <span>
-                          ৳{Number(booking.service.price).toLocaleString("en-BD")}
+                          ৳
+                          {Number(booking.service.price).toLocaleString(
+                            "en-BD",
+                          )}
                         </span>
                       </div>
                     </div>

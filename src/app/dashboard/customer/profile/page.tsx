@@ -1,10 +1,7 @@
 "use client";
 
-import { useGetMe } from "@/hooks";
 import { Loading } from "@/components/shared/loading";
-
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -12,7 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useGetMe } from "@/hooks";
 
 export default function Profile() {
   const { data, isLoading } = useGetMe();
@@ -31,9 +30,7 @@ export default function Profile() {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          My Profile
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">My Profile</h1>
 
         <p className="text-sm text-muted-foreground">
           View your account information.
@@ -45,9 +42,7 @@ export default function Profile() {
         <CardHeader>
           <CardTitle>Account Information</CardTitle>
 
-          <CardDescription>
-            Your personal account information.
-          </CardDescription>
+          <CardDescription>Your personal account information.</CardDescription>
         </CardHeader>
 
         <CardContent className="grid gap-5 sm:grid-cols-2">
@@ -100,9 +95,7 @@ export default function Profile() {
             <Label>Role</Label>
 
             <div>
-              <Badge variant="secondary">
-                {user.role}
-              </Badge>
+              <Badge variant="secondary">{user.role}</Badge>
             </div>
           </div>
 
@@ -112,11 +105,7 @@ export default function Profile() {
 
             <div>
               <Badge
-                variant={
-                  user.status === "UNBAN"
-                    ? "default"
-                    : "destructive"
-                }
+                variant={user.status === "UNBAN" ? "default" : "destructive"}
               >
                 {user.status}
               </Badge>

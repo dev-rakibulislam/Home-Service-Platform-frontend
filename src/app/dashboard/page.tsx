@@ -1,9 +1,10 @@
 "use client";
 
-import { Loading } from "@/components/shared/loading";
-import { useGetMe } from "@/hooks";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Loading } from "@/components/shared/loading";
+import { useGetMe } from "@/hooks";
+import { getRoleDashboardPath } from "@/lib/auth";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -17,16 +18,8 @@ export default function DashboardPage() {
       return;
     }
 
-    if (role === "ADMIN") {
-      router.replace("/dashboard/admin");
-    }
-
-    if (role === "TECHNICIAN") {
-      router.replace("/dashboard/technician");
-    }
-
-    if (role === "CUSTOMER") {
-      router.replace("/dashboard/customer");
+    if (role) {
+      router.replace(getRoleDashboardPath(role));
     }
   }, [isLoading, role, router]);
 

@@ -1,12 +1,12 @@
 import {
-  LayoutDashboard,
-  Users,
-  UserCog,
   CalendarDays,
-  Wrench,
   Clock,
+  LayoutDashboard,
   Settings,
   User,
+  UserCog,
+  Users,
+  Wrench,
 } from "lucide-react";
 
 export const navigation = {
@@ -42,7 +42,7 @@ export const navigation = {
       icon: Settings,
     },
   ],
-//* done
+  //* done
   TECHNICIAN: [
     {
       title: "Dashboard",

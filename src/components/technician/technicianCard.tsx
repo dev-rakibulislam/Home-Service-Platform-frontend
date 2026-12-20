@@ -1,4 +1,10 @@
-export default function TechnicianCard({ technician }: any) {
+import type { AvailableTechnician } from "@/api";
+
+export default function TechnicianCard({
+  technician,
+}: {
+  technician: AvailableTechnician;
+}) {
   const rating = Number(technician.avgRating);
 
   return (
@@ -129,7 +135,7 @@ export default function TechnicianCard({ technician }: any) {
               </p>
 
               <div className="flex flex-wrap gap-2">
-                {technician.skills.slice(0, 4).map((skill: any) => (
+                {technician.skills.slice(0, 4).map((skill: string) => (
                   <span
                     key={skill}
                     className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"

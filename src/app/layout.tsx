@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans, Oxanium } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
-import siteDetails from "@/config/publicSiteData";
-import QueryProvider from "@/providers/query.provider";
-import { toast, Toaster } from "sonner";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import siteDetails from "@/config/publicSiteData";
+import { cn } from "@/lib/utils";
+import QueryProvider from "@/providers/query.provider";
 
 const oxaniumHeading = Oxanium({
   subsets: ["latin"],

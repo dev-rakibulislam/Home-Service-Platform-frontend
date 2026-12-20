@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Clock, Edit, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,8 +47,6 @@ export default function ServicesPage() {
 
     deleteService(id);
   };
-
-
 
   const services: Service[] = data?.data ?? [];
 

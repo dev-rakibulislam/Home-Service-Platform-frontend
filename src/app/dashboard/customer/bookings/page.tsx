@@ -1,25 +1,22 @@
-
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
 import {
+  ArrowUpRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
   Clock3,
   MapPin,
   Package,
   RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUpRight,
-  ClipboardList,
 } from "lucide-react";
-
-
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useState } from "react";
+import type { BookingStatus } from "@/api";
+import type { CustomerBooking } from "@/api/booking.api";
 import { Loading } from "@/components/shared/loading";
-import { BookingStatus } from "@/api";
-import { CustomerBooking } from "@/api/booking.api";
+import { Button } from "@/components/ui/button";
 import { useGetCustomerBookings } from "@/hooks";
 
 const LIMIT = 10;
@@ -30,7 +27,6 @@ const FILTERS = [
   "ACCEPTED",
   "IN_PROGRESS",
   "COMPLETED",
-  "REJECTED",
   "CANCELLED",
 ] as const;
 
@@ -39,7 +35,6 @@ type FilterStatus = (typeof FILTERS)[number];
 const STATUS_STYLES: Record<BookingStatus, string> = {
   PENDING: "bg-amber-100 text-amber-700",
   ACCEPTED: "bg-blue-100 text-blue-700",
-  REJECTED: "bg-red-100 text-red-700",
   IN_PROGRESS: "bg-violet-100 text-violet-700",
   COMPLETED: "bg-green-100 text-green-700",
   CANCELLED: "bg-gray-100 text-gray-700",
@@ -79,11 +74,7 @@ function getPrice(booking: CustomerBooking) {
   return Number(price).toLocaleString("en-BD");
 }
 
-function BookingCard({
-  booking,
-}: {
-  booking: CustomerBooking;
-}) {
+function BookingCard({ booking }: { booking: CustomerBooking }) {
   const technicianName =
     booking.technician?.user?.name ??
     booking.technician?.userName ??
@@ -99,13 +90,12 @@ function BookingCard({
             </span>
 
             <span
-  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-    STATUS_STYLES[booking.status] ??
-    "bg-gray-100 text-gray-700"
-  }`}
->
-  {formatStatus(booking.status)}
-</span>
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                STATUS_STYLES[booking.status] ?? "bg-gray-100 text-gray-700"
+              }`}
+            >
+              {formatStatus(booking.status)}
+            </span>
           </div>
 
           <h3 className="text-lg font-semibold">
@@ -120,12 +110,8 @@ function BookingCard({
         </div>
 
         <div className="shrink-0">
-          <p className="text-xs text-muted-foreground">
-            Service Price
-          </p>
-          <p className="text-xl font-bold">
-            ৳{getPrice(booking)}
-          </p>
+          <p className="text-xs text-muted-foreground">Service Price</p>
+          <p className="text-xl font-bold">৳{getPrice(booking)}</p>
         </div>
       </div>
 
@@ -149,17 +135,13 @@ function BookingCard({
 
         <div className="flex items-center gap-2 text-muted-foreground">
           <MapPin className="size-4 shrink-0" />
-          <span className="truncate">
-            {technicianName}
-          </span>
+          <span className="truncate">{technicianName}</span>
         </div>
       </div>
 
       <div className="mt-5 flex justify-end">
         <Button variant="outline" size="sm" asChild>
-          <Link
-            href={`/dashboard/customer/bookings/${booking.id}`}
-          >
+          <Link href={`/dashboard/customer/bookings/${booking.id}`}>
             View Details
             <ArrowUpRight className="ml-2 size-4" />
           </Link>
@@ -187,17 +169,14 @@ export default function CustomerBookingsPage() {
   const filteredBookings =
     filter === "ALL"
       ? bookings
-      : bookings.filter(
-          (booking) => booking.status === filter,
-        );
+      : bookings.filter((booking) => booking.status === filter);
 
   const total = metaData?.total ?? bookings.length;
   const totalPages = metaData?.totalPages ?? 1;
 
   const statusCounts = bookings.reduce(
     (counts, booking) => {
-      counts[booking.status] =
-        (counts[booking.status] ?? 0) + 1;
+      counts[booking.status] = (counts[booking.status] ?? 0) + 1;
 
       return counts;
     },
@@ -214,14 +193,9 @@ export default function CustomerBookingsPage() {
         <h1 className="text-2xl font-bold">My Bookings</h1>
 
         <div className="rounded-xl border p-8 text-center">
-          <p className="text-muted-foreground">
-            Failed to load your bookings.
-          </p>
+          <p className="text-muted-foreground">Failed to load your bookings.</p>
 
-          <Button
-            onClick={() => refetch()}
-            className="mt-4"
-          >
+          <Button onClick={() => refetch()} className="mt-4">
             <RefreshCw className="mr-2 size-4" />
             Try Again
           </Button>
@@ -235,9 +209,7 @@ export default function CustomerBookingsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold">
-            My Bookings
-          </h1>
+          <h1 className="text-2xl font-bold">My Bookings</h1>
 
           <p className="mt-1 text-sm text-muted-foreground">
             Manage and track all your service bookings.
@@ -250,9 +222,7 @@ export default function CustomerBookingsPage() {
           disabled={isFetching}
         >
           <RefreshCw
-            className={`mr-2 size-4 ${
-              isFetching ? "animate-spin" : ""
-            }`}
+            className={`mr-2 size-4 ${isFetching ? "animate-spin" : ""}`}
           />
           Refresh
         </Button>
@@ -261,34 +231,26 @@ export default function CustomerBookingsPage() {
       {/* Booking statistics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border p-4">
-          <p className="text-sm text-muted-foreground">
-            Total Bookings
-          </p>
+          <p className="text-sm text-muted-foreground">Total Bookings</p>
           <p className="mt-2 text-2xl font-bold">{total}</p>
         </div>
 
         <div className="rounded-xl border p-4">
-          <p className="text-sm text-muted-foreground">
-            Pending
-          </p>
+          <p className="text-sm text-muted-foreground">Pending</p>
           <p className="mt-2 text-2xl font-bold text-amber-600">
             {statusCounts.PENDING ?? 0}
           </p>
         </div>
 
         <div className="rounded-xl border p-4">
-          <p className="text-sm text-muted-foreground">
-            Accepted
-          </p>
+          <p className="text-sm text-muted-foreground">Accepted</p>
           <p className="mt-2 text-2xl font-bold text-blue-600">
             {statusCounts.ACCEPTED ?? 0}
           </p>
         </div>
 
         <div className="rounded-xl border p-4">
-          <p className="text-sm text-muted-foreground">
-            Completed
-          </p>
+          <p className="text-sm text-muted-foreground">Completed</p>
           <p className="mt-2 text-2xl font-bold text-green-600">
             {statusCounts.COMPLETED ?? 0}
           </p>
@@ -328,19 +290,14 @@ export default function CustomerBookingsPage() {
         {filteredBookings.length > 0 ? (
           <div className="space-y-4">
             {filteredBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-              />
+              <BookingCard key={booking.id} booking={booking} />
             ))}
           </div>
         ) : (
           <div className="rounded-xl border border-dashed px-4 py-12 text-center">
             <ClipboardList className="mx-auto size-10 text-muted-foreground" />
 
-            <h3 className="mt-4 font-semibold">
-              No bookings found
-            </h3>
+            <h3 className="mt-4 font-semibold">No bookings found</h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
               {filter === "ALL"
@@ -350,9 +307,7 @@ export default function CustomerBookingsPage() {
 
             {filter === "ALL" && (
               <Button asChild className="mt-5">
-                <Link href="/services">
-                  Explore Services
-                </Link>
+                <Link href="/services">Explore Services</Link>
               </Button>
             )}
           </div>

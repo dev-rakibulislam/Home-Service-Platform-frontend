@@ -1,16 +1,16 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  type CreateAvailabilityPayload,
   createAvailability,
-  CreateAvailabilityPayload,
   deleteAvailability,
   getAvailableTechnicians,
   getMyAvailability,
   getMyBookings,
-  TechnicianProfileUpdatePayload,
-  UpdateBookingPayload,
+  type TechnicianProfileUpdatePayload,
+  type UpdateBookingPayload,
   updateMyBooking,
   updateTechnicianProfile,
 } from "@/api";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useGetAvailableTechnicians() {
   return useQuery({

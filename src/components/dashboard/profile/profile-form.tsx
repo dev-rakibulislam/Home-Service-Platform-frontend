@@ -1,9 +1,6 @@
 "use client";
 
-import { useGetMe } from "@/hooks";
 import { Loading } from "@/components/shared/loading";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,6 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useGetMe } from "@/hooks";
 
 export function ProfileForm() {
   const { data, isLoading } = useGetMe();

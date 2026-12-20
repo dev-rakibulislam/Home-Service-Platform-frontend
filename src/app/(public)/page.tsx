@@ -1,6 +1,6 @@
+import FeaturedServices from "@/components/public/futuredService";
 import Hero from "@/components/public/hero";
 import HowItWorks from "@/components/public/howItWorks";
-import FeaturedServices from "@/components/public/futuredService";
 
 // type Technician = {
 //   id?: string;
@@ -23,10 +23,6 @@ import FeaturedServices from "@/components/public/futuredService";
 //   return [];
 // }
 
-
-
-
-
 // function LoadingCards({ kind }: { kind: "service" | "technician" }) {
 //   return (
 //     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -46,8 +42,6 @@ import FeaturedServices from "@/components/public/futuredService";
 //     </div>
 //   );
 // }
-
-
 
 // function FeaturedTechnicians() {
 //   const { data, isLoading, isError, refetch } = useGetAvailableTechnicians();

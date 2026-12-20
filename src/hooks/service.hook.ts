@@ -1,4 +1,4 @@
-// biome-ignore assist/source/organizeImports: <explanation>
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createService,
   deleteService,
@@ -6,11 +6,10 @@ import {
   MyServiceList,
   ServiceDetails,
   ServiceList,
+  type ServiceListFilters,
+  type UpdateServicePayload,
   updateService,
-  UpdateServicePayload,
 } from "@/api";
-
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useGetServices() {
   return useQuery({
@@ -26,7 +25,7 @@ export function useGetServicesDetails(id: string) {
   });
 }
 
-export function useGetAllServices(filters: any) {
+export function useGetAllServices(filters: ServiceListFilters) {
   const {
     page = 1,
     limit = 6,

@@ -1,9 +1,17 @@
 "use client";
 
+import { LayoutDashboard, Menu, User } from "lucide-react";
 import Link from "next/link";
-import { LayoutDashboard,  Menu, User } from "lucide-react";
-
-
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -18,21 +26,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-
-import { useGetMe,  } from "@/hooks";
 import siteDetails from "@/config/publicSiteData";
-import Logo from "../shared/logo";
+import { useGetMe } from "@/hooks";
 import { LogoutButton } from "../auth/log-out";
+import Logo from "../shared/logo";
 
 const navItems = [
   { title: "Home", href: "/" },
@@ -66,7 +63,6 @@ export function Navbar() {
   const name = user?.name ?? "User";
   const email = user?.email ?? "";
   const image = user?.image || "/user.avif";
-
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">

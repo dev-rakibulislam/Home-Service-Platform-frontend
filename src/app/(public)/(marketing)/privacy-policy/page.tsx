@@ -1,13 +1,13 @@
-import Link from "next/link";
 import {
-  ShieldCheck,
-  Lock,
-  UserCheck,
+  CalendarCheck,
   CreditCard,
   Database,
-  CalendarCheck,
+  Lock,
+  ShieldCheck,
   Star,
+  UserCheck,
 } from "lucide-react";
+import Link from "next/link";
 import siteDetails from "@/config/publicSiteData";
 
 export default function PrivacyPolicyPage() {

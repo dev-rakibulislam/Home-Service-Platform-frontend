@@ -2,9 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useGetMe } from "@/hooks";
-import { navigation } from "@/config/navigation";
-
 import {
   Sidebar,
   SidebarContent,
@@ -13,8 +10,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { NavUser } from "./nav-user";
+import { navigation } from "@/config/navigation";
+import { useGetMe } from "@/hooks";
 import Logo from "../shared/logo";
+import { NavUser } from "./nav-user";
 
 export function DashboardSidebar() {
   const pathname = usePathname();

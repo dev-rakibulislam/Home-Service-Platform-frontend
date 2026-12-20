@@ -1,19 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import {
   CalendarDays,
+  ClipboardList,
   Clock,
   Mail,
   MapPin,
   Phone,
-  Wrench,
   RefreshCw,
-  ClipboardList,
+  Wrench,
 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { useMemo, useState } from "react";
+import type { BookingStatus, TechnicianBooking } from "@/api";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -22,10 +23,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookingStatus, TechnicianBooking } from "@/api";
 import { useGetMyBookings, useUpdateMyBooking } from "@/hooks";
 
 const filters = [
@@ -38,6 +37,20 @@ const filters = [
 ] as const;
 
 type FilterStatus = (typeof filters)[number];
+
+const SKELETON_STATS = [
+  "technician-stat-skeleton-1",
+  "technician-stat-skeleton-2",
+  "technician-stat-skeleton-3",
+  "technician-stat-skeleton-4",
+  "technician-stat-skeleton-5",
+];
+
+const SKELETON_BOOKINGS = [
+  "technician-booking-skeleton-1",
+  "technician-booking-skeleton-2",
+  "technician-booking-skeleton-3",
+];
 
 const statusVariant: Record<
   BookingStatus,
@@ -283,15 +296,15 @@ export default function TechnicianBookingsPage() {
         <Skeleton className="h-10 w-48" />
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className="h-24" />
+          {SKELETON_STATS.map((key) => (
+            <Skeleton key={key} className="h-24" />
           ))}
         </div>
 
         <Skeleton className="h-12 w-full" />
 
-        {Array.from({ length: 3 }).map((_, index) => (
-          <Skeleton key={index} className="h-72 w-full" />
+        {SKELETON_BOOKINGS.map((key) => (
+          <Skeleton key={key} className="h-72 w-full" />
         ))}
       </div>
     );

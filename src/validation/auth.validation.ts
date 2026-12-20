@@ -1,8 +1,13 @@
 import { z } from "zod";
 
+const accountRoleSchema = z.enum(["CUSTOMER", "TECHNICIAN"], {
+  error: "Please select an account type",
+});
+
 export const userLoginSchema = z.object({
   email: z
     .string({ error: "Email is required" })
+    .trim()
     .email("Please provide a valid email"),
 
   password: z
@@ -16,8 +21,10 @@ export const userRegisterSchema = userLoginSchema
     name: z
       .string({ error: "Name is required" })
       .trim()
-      .min(3, "First name must be at least 3 characters long")
-      .max(255, "First name must be less than 255 characters long"),
+      .min(3, "Name must be at least 3 characters long")
+      .max(255, "Name must be less than 255 characters long"),
+
+    role: accountRoleSchema,
 
     phoneNumber: z
       .string()
@@ -40,8 +47,6 @@ export const userRegisterSchema = userLoginSchema
       .max(100, "Username must be less than 100 characters long")
       .optional(),
 
-    role: z.string().optional(),
-
     bio: z
       .string()
       .trim()
@@ -49,7 +54,7 @@ export const userRegisterSchema = userLoginSchema
       .max(500, "Bio must be less than 500 characters long")
       .optional(),
 
-    hourlyRate: z.coerce
+    hourlyRate: z
       .number()
       .min(1, "Hourly rate must be at least 1")
       .max(99999999.99, "Hourly rate is too high")
@@ -61,7 +66,9 @@ export const userRegisterSchema = userLoginSchema
       .max(100, "Years of experience must be less than 100")
       .optional(),
 
-    skills: z.array(z.string()).optional(),
+    skills: z
+      .array(z.string().trim().min(1, "Skill cannot be empty"))
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (data.role !== "TECHNICIAN") return;
@@ -115,25 +122,27 @@ export const userRegisterSchema = userLoginSchema
     }
   });
 
-  export const technicianProfileUpdateSchema = z.object({
-    bio: z
-      .string()
-      .trim()
-      .min(10, "Bio must be at least 10 characters long")
-      .max(500, "Bio must be less than 500 characters long")
-      .optional(),
+export type AccountRole = z.infer<typeof accountRoleSchema>;
 
-    hourlyRate: z.coerce
-      .number()
-      .min(1, "Hourly rate must be at least 1")
-      .max(99999999.99, "Hourly rate is too high")
-      .optional(),
+export const technicianProfileUpdateSchema = z.object({
+  bio: z
+    .string()
+    .trim()
+    .min(10, "Bio must be at least 10 characters long")
+    .max(500, "Bio must be less than 500 characters long")
+    .optional(),
 
-    experienceYears: z
-      .number()
-      .min(0, "Years of experience must be at least 0")
-      .max(100, "Years of experience must be less than 100")
-      .optional(),
+  hourlyRate: z.coerce
+    .number()
+    .min(1, "Hourly rate must be at least 1")
+    .max(99999999.99, "Hourly rate is too high")
+    .optional(),
 
-    skills: z.array(z.string()).optional(),
-  });
+  experienceYears: z
+    .number()
+    .min(0, "Years of experience must be at least 0")
+    .max(100, "Years of experience must be less than 100")
+    .optional(),
+
+  skills: z.array(z.string()).optional(),
+});

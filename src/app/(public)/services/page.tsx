@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-
-import { useGetAllServices } from "@/hooks";
-import ServicesGrid, { type Service } from "@/components/service/serviceGrid";
 import ServicesHeader from "@/components/service/ServicesHeader";
+import ServicesGrid, { type Service } from "@/components/service/serviceGrid";
+import { useGetAllServices } from "@/hooks";
 
 const ITEMS_PER_PAGE = 6;
 
@@ -30,17 +29,17 @@ export default function ServicesPage() {
   const totalPages = data?.metaData?.totalPages ?? 1;
   const totalServices = data?.metaData?.total ?? 0;
 
-  const categories = useMemo<[string, string][]>(
-    () =>
-      Array.from(
-        new Map(
-          services
-            .filter((service) => service.category)
-            .map((service) => [service.category!.id, service.category!.name]),
-        ).entries(),
-      ),
-    [services],
-  );
+  const categories = useMemo<[string, string][]>(() => {
+    const categoryMap = new Map<string, string>();
+
+    for (const service of services) {
+      if (service.category) {
+        categoryMap.set(service.category.id, service.category.name);
+      }
+    }
+
+    return Array.from(categoryMap.entries());
+  }, [services]);
 
   // Filter change handlers: reset pagination immediately.
   function handleSearchChange(value: string) {
@@ -141,10 +140,9 @@ export default function ServicesPage() {
           </div>
 
           {isFetching && (
-            // biome-ignore lint/a11y/useSemanticElements: <explanation>
-            <span role="status" className="text-sm text-muted-foreground">
+            <output className="text-sm text-muted-foreground">
               Updating services...
-            </span>
+            </output>
           )}
         </div>
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { Loading } from "@/components/shared/loading";
-import { useGetMe } from "@/hooks";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Loading } from "@/components/shared/loading";
+import { useGetMe } from "@/hooks";
+import { getRoleDashboardPath } from "@/lib/auth";
 
 export default function AuthLayout({
   children,
@@ -13,17 +14,19 @@ export default function AuthLayout({
   const { data, isLoading } = useGetMe();
   const router = useRouter();
 
+  const role = data?.data?.role;
+
   useEffect(() => {
-    if (data?.data) {
-      router.replace("/dashboard");
+    if (role) {
+      router.replace(getRoleDashboardPath(role));
     }
-  }, [data, router]);
+  }, [role, router]);
 
   if (isLoading) {
     return <Loading />;
   }
 
-  if (data?.data) {
+  if (role) {
     return <Loading />;
   }
 

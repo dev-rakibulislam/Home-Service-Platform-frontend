@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   CalendarDays,
   ChevronRight,
@@ -8,10 +7,11 @@ import {
   UserRound,
   Wrench,
 } from "lucide-react";
-
-import { useGetMyRecentBookings } from "@/hooks";
+import Link from "next/link";
+import type { RecentBooking } from "@/api/booking.api";
 import { Loading } from "@/components/shared/loading";
-
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -19,9 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useGetMyRecentBookings } from "@/hooks";
 
 export default function CustomerOverview() {
   const { data, isLoading } = useGetMyRecentBookings();
@@ -30,15 +28,13 @@ export default function CustomerOverview() {
     return <Loading />;
   }
 
-  const bookings = data?.data ?? [];
+  const bookings: RecentBooking[] = data?.data ?? [];
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Overview
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
 
         <p className="text-sm text-muted-foreground">
           Manage your bookings and services from here.
@@ -52,9 +48,7 @@ export default function CustomerOverview() {
             <div>
               <CardTitle>Recent Bookings</CardTitle>
 
-              <CardDescription>
-                Your latest service bookings.
-              </CardDescription>
+              <CardDescription>Your latest service bookings.</CardDescription>
             </div>
 
             <Button variant="ghost" asChild>
@@ -70,32 +64,26 @@ export default function CustomerOverview() {
               <div className="flex min-h-40 flex-col items-center justify-center text-center">
                 <ClipboardList className="mb-3 size-8 text-muted-foreground" />
 
-                <p className="font-medium">
-                  No bookings yet
-                </p>
+                <p className="font-medium">No bookings yet</p>
 
                 <p className="mt-1 text-sm text-muted-foreground">
                   Book a service to see your bookings here.
                 </p>
 
                 <Button className="mt-4" asChild>
-                  <Link href="/services">
-                    Book a Service
-                  </Link>
+                  <Link href="/services">Book a Service</Link>
                 </Button>
               </div>
             ) : (
               <div className="divide-y">
-                {bookings.map((booking: any) => (
+                {bookings.map((booking) => (
                   <div
                     key={booking.id}
                     className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-medium">
-                          {booking.service?.name}
-                        </h3>
+                        <h3 className="font-medium">{booking.service?.name}</h3>
 
                         <BookingStatus status={booking.status} />
                       </div>
@@ -118,11 +106,7 @@ export default function CustomerOverview() {
                         ৳{Number(booking?.service?.price).toLocaleString()}
                       </span>
 
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        asChild
-                      >
+                      <Button variant="outline" size="sm" asChild>
                         <Link
                           href={`/dashboard/customer/bookings/${booking.id}`}
                         >
@@ -142,9 +126,7 @@ export default function CustomerOverview() {
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
 
-            <CardDescription>
-              Common actions for your account.
-            </CardDescription>
+            <CardDescription>Common actions for your account.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-3">
@@ -196,13 +178,9 @@ function QuickAction({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">
-          {title}
-        </p>
+        <p className="text-sm font-medium">{title}</p>
 
-        <p className="text-xs text-muted-foreground">
-          {description}
-        </p>
+        <p className="text-xs text-muted-foreground">{description}</p>
       </div>
 
       <ChevronRight className="size-4 text-muted-foreground" />
@@ -210,11 +188,7 @@ function QuickAction({
   );
 }
 
-function BookingStatus({
-  status,
-}: {
-  status: string;
-}) {
+function BookingStatus({ status }: { status: string }) {
   const variant =
     status === "COMPLETED"
       ? "default"
@@ -222,11 +196,7 @@ function BookingStatus({
         ? "destructive"
         : "secondary";
 
-  return (
-    <Badge variant={variant}>
-      {status}
-    </Badge>
-  );
+  return <Badge variant={variant}>{status}</Badge>;
 }
 
 function formatDate(date: string) {

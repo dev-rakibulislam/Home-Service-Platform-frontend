@@ -1,12 +1,37 @@
-
 "use client";
 
+import { ArrowUpRight, Clock3, Star, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useGetServices } from "@/hooks/service.hook";
 import SectionMessage from "../shared/sectionMessage";
 import SectionTitle from "../shared/sectionTitle";
 import { Button } from "../ui/button";
-import { useGetServices } from "@/hooks/service.hook";
-import { ArrowUpRight, Clock3, Star, UserRound } from "lucide-react";
+
+type FeaturedService = {
+  id: string;
+  name: string;
+  description?: string | null;
+  price: string | number;
+  duration: number;
+  category?: {
+    name?: string;
+  } | null;
+  technician?: {
+    userName?: string | null;
+    avgRating?: string | number | null;
+    experienceYears?: number | null;
+    isAvailable?: boolean;
+    user?: {
+      name?: string;
+    } | null;
+  } | null;
+};
+
+const SKELETON_CARDS = [
+  "featured-service-skeleton-1",
+  "featured-service-skeleton-2",
+  "featured-service-skeleton-3",
+];
 
 export default function FeaturedServices() {
   const { data, isLoading, isError, refetch } = useGetServices();
@@ -38,10 +63,9 @@ export default function FeaturedServices() {
 
           {isLoading && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, index) => (
+              {SKELETON_CARDS.map((key) => (
                 <div
-                  // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-                  key={index}
+                  key={key}
                   className="h-56 animate-pulse rounded-xl bg-muted"
                 />
               ))}
@@ -62,7 +86,7 @@ export default function FeaturedServices() {
 
           {!isLoading && !isError && services.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service:any) => {
+              {services.map((service: FeaturedService) => {
                 const technician = service.technician;
                 const price = Number(service.price);
                 const rating = Number(technician?.avgRating);

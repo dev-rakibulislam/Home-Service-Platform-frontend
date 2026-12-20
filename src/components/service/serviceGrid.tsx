@@ -1,5 +1,3 @@
-
-import Link from "next/link";
 import {
   ArrowUpRight,
   Clock3,
@@ -8,6 +6,7 @@ import {
   Star,
   UserRound,
 } from "lucide-react";
+import Link from "next/link";
 
 export type Service = {
   id: string;
@@ -44,42 +43,62 @@ type ServicesGridProps = {
   onClearFilters: () => void;
 };
 
-type PaginationItem = number | "...";
+type PaginationItem =
+  | { type: "page"; value: number }
+  | { type: "ellipsis"; value: "start" | "end" };
 
 function getPaginationItems(
   currentPage: number,
   totalPages: number,
 ): PaginationItem[] {
   if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
+    return Array.from({ length: totalPages }, (_, i) => ({
+      type: "page" as const,
+      value: i + 1,
+    }));
   }
 
   if (currentPage <= 4) {
-    return [1, 2, 3, 4, 5, "...", totalPages];
+    return [
+      ...Array.from({ length: 5 }, (_, i) => ({
+        type: "page" as const,
+        value: i + 1,
+      })),
+      { type: "ellipsis", value: "end" },
+      { type: "page", value: totalPages },
+    ];
   }
 
   if (currentPage >= totalPages - 3) {
     return [
-      1,
-      "...",
-      totalPages - 4,
-      totalPages - 3,
-      totalPages - 2,
-      totalPages - 1,
-      totalPages,
+      { type: "page", value: 1 },
+      { type: "ellipsis", value: "start" },
+      ...Array.from({ length: 5 }, (_, i) => ({
+        type: "page" as const,
+        value: totalPages - 4 + i,
+      })),
     ];
   }
 
   return [
-    1,
-    "...",
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-    "...",
-    totalPages,
+    { type: "page", value: 1 },
+    { type: "ellipsis", value: "start" },
+    { type: "page", value: currentPage - 1 },
+    { type: "page", value: currentPage },
+    { type: "page", value: currentPage + 1 },
+    { type: "ellipsis", value: "end" },
+    { type: "page", value: totalPages },
   ];
 }
+
+const SKELETON_SERVICES = [
+  "service-skeleton-1",
+  "service-skeleton-2",
+  "service-skeleton-3",
+  "service-skeleton-4",
+  "service-skeleton-5",
+  "service-skeleton-6",
+];
 
 export default function ServicesGrid({
   services,
@@ -105,9 +124,9 @@ export default function ServicesGrid({
     <>
       {isLoading && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
+          {SKELETON_SERVICES.map((key) => (
             <div
-              key={i}
+              key={key}
               className="animate-pulse rounded-xl border border-gray-400  p-6"
             >
               <div className="h-5 w-24 rounded bg-gray-300" />
@@ -225,10 +244,10 @@ export default function ServicesGrid({
                 Previous
               </button>
 
-              {paginationItems.map((item, index) =>
-                item === "..." ? (
+              {paginationItems.map((item) =>
+                item.type === "ellipsis" ? (
                   <span
-                    key={`ellipsis-${index}`}
+                    key={`ellipsis-${item.value}`}
                     className="px-1 text-muted-foreground"
                     aria-hidden="true"
                   >
@@ -236,18 +255,20 @@ export default function ServicesGrid({
                   </span>
                 ) : (
                   <button
-                    key={item}
+                    key={item.value}
                     type="button"
-                    disabled={isLoading || item === currentPage}
-                    onClick={() => goToPage(item)}
-                    aria-current={currentPage === item ? "page" : undefined}
+                    disabled={isLoading || item.value === currentPage}
+                    onClick={() => goToPage(item.value)}
+                    aria-current={
+                      currentPage === item.value ? "page" : undefined
+                    }
                     className={`min-w-10 rounded-lg border px-3 py-2 text-sm transition-colors disabled:cursor-default ${
-                      currentPage === item
+                      currentPage === item.value
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border hover:bg-accent disabled:opacity-60"
                     }`}
                   >
-                    {item}
+                    {item.value}
                   </button>
                 ),
               )}

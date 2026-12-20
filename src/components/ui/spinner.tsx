@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { LoaderIcon } from "lucide-react";
+
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <LoaderIcon

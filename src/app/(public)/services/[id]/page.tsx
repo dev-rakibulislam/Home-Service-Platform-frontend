@@ -1,8 +1,5 @@
 "use client";
 
-import { use } from "react";
-
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -16,9 +13,13 @@ import {
   Wrench,
   XCircle,
 } from "lucide-react";
-import { useGetMe, useGetServicesDetails } from "@/hooks";
-import { Button } from "@/components/ui/button";
+
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { use } from "react";
+import type { ServiceDetailsData } from "@/api";
+import { Button } from "@/components/ui/button";
+import { useGetMe, useGetServicesDetails } from "@/hooks";
 
 function formatPrice(value: string | number) {
   return Number(value).toLocaleString("en-BD");
@@ -47,13 +48,12 @@ export default function ServiceDetailsPage({
 
   const { data: meResponse, isLoading: isAuthLoading } = useGetMe();
   const user = meResponse?.data;
-  console.log(user);
 
   const { id } = use(params);
 
   const { data: response, isLoading, isError } = useGetServicesDetails(id);
 
-  const service = response?.data;
+  const service = response?.data as ServiceDetailsData | undefined;
   const technician = service?.technician;
 
   const technicianName =
@@ -61,6 +61,7 @@ export default function ServiceDetailsPage({
 
   const rating = technician?.avgRating;
   const address = technician?.user?.address;
+  const skills = Array.from(new Set(technician?.skills ?? []));
 
   const dayOrder = [
     "SATURDAY",
@@ -74,11 +75,7 @@ export default function ServiceDetailsPage({
 
   const weeklyAvailability = (technician?.availabilitySlots ?? [])
     .filter(
-      (
-        slot: { dayOfWeek: any; startTime: any; endTime: any },
-        index: any,
-        slots: any[],
-      ) =>
+      (slot, index, slots) =>
         slots.findIndex(
           (item) =>
             item.dayOfWeek === slot.dayOfWeek &&
@@ -87,8 +84,7 @@ export default function ServiceDetailsPage({
         ) === index,
     )
     .sort(
-      (a: { dayOfWeek: string }, b: { dayOfWeek: string }) =>
-        dayOrder.indexOf(a.dayOfWeek) - dayOrder.indexOf(b.dayOfWeek),
+      (a, b) => dayOrder.indexOf(a.dayOfWeek) - dayOrder.indexOf(b.dayOfWeek),
     );
 
   if (isLoading) {
@@ -236,7 +232,7 @@ export default function ServiceDetailsPage({
 
               <div className="flex items-center gap-3">
                 {technician?.user?.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                  // biome-ignore lint/performance/noImgElement: Technician avatar URLs come from the backend and are not allow-listed in next.config image settings.
                   <img
                     src={technician.user.image}
                     alt={technicianName}
@@ -270,24 +266,24 @@ export default function ServiceDetailsPage({
                   {Number(rating).toFixed(1)} technician rating
                 </p>
               )}
-<Button
-  type="button"
-  disabled={!technician?.isAvailable || isAuthLoading}
-  className="mt-6 inline-flex min-h-12 w-full"
-  onClick={() => {
-    if (!user) {
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(pathname)}`,
-      );
-      return;
-    }
+              <Button
+                type="button"
+                disabled={!technician?.isAvailable || isAuthLoading}
+                className="mt-6 inline-flex min-h-12 w-full"
+                onClick={() => {
+                  if (!user) {
+                    router.push(
+                      `/login?callbackUrl=${encodeURIComponent(pathname)}`,
+                    );
+                    return;
+                  }
 
-    router.push(`/services/${id}/booking`);
-  }}
->
-  Book this service
-  <ArrowUpRight className="size-4" />
-</Button>
+                  router.push(`/services/${id}/booking`);
+                }}
+              >
+                Book this service
+                <ArrowUpRight className="size-4" />
+              </Button>
 
               <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
@@ -317,12 +313,11 @@ export default function ServiceDetailsPage({
 
             <h3 className="mt-8 font-semibold">Skills and expertise</h3>
 
-            {technician?.skills?.length ? (
+            {skills.length > 0 ? (
               <div className="mt-4 flex flex-wrap gap-2">
-                {technician.skills.map((skill: string, index: number) => (
+                {skills.map((skill) => (
                   <span
-                    key={`${skill}-${// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-index}`}
+                    key={skill}
                     className="rounded-full border border-border px-3 py-2 text-sm"
                   >
                     {skill}
@@ -367,27 +362,20 @@ index}`}
 
             {weeklyAvailability.length > 0 ? (
               <div className="mt-5 divide-y divide-border">
-                {weeklyAvailability.map(
-                  (slot: {
-                    dayOfWeek: string;
-                    startTime: string;
-                    endTime: string;
-                  }) => (
-                    <div
-                      key={`${slot.dayOfWeek}-${slot.startTime}-${slot.endTime}`}
-                      className="flex items-center justify-between gap-3 py-3 text-sm"
-                    >
-                      <span className="font-medium">
-                        {formatDay(slot.dayOfWeek)}
-                      </span>
+                {weeklyAvailability.map((slot) => (
+                  <div
+                    key={`${slot.dayOfWeek}-${slot.startTime}-${slot.endTime}`}
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
+                  >
+                    <span className="font-medium">
+                      {formatDay(slot.dayOfWeek)}
+                    </span>
 
-                      <span className="text-right text-muted-foreground">
-                        {formatTime(slot.startTime)} –{" "}
-                        {formatTime(slot.endTime)}
-                      </span>
-                    </div>
-                  ),
-                )}
+                    <span className="text-right text-muted-foreground">
+                      {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
+                    </span>
+                  </div>
+                ))}
               </div>
             ) : (
               <p className="mt-5 text-sm text-muted-foreground">

@@ -1,7 +1,6 @@
 import apiClient from "@/lib/apiClient";
-import { MyBookingsResponse } from "@/type/booking";
 
-export  function getMyRecentBookings() {
+export function getMyRecentBookings() {
   return apiClient("/booking/my-bookings/recent");
 }
 export type CreateBookingPayload = {
@@ -10,15 +9,12 @@ export type CreateBookingPayload = {
   bookingTime: string;
 };
 
-export const createBooking = async (
-  payload: CreateBookingPayload,
-) => {
+export const createBooking = async (payload: CreateBookingPayload) => {
   return apiClient("/booking", {
     method: "POST",
     body: payload,
   });
 };
-
 
 export type GetMyBookingsParams = {
   page: number;
@@ -27,9 +23,7 @@ export type GetMyBookingsParams = {
   sortOrder?: "asc" | "desc";
 };
 
-export function getMyCusBookings (
-  params: GetMyBookingsParams,
-) {
+export function getMyCusBookings(params: GetMyBookingsParams) {
   const searchParams = new URLSearchParams();
 
   searchParams.set("page", String(params.page));
@@ -43,19 +37,31 @@ export function getMyCusBookings (
     searchParams.set("sortOrder", params.sortOrder);
   }
 
-  return apiClient(
-    `/bookings?${searchParams.toString()}`,
-  );
-};
-
+  return apiClient(`/bookings?${searchParams.toString()}`);
+}
 
 export type BookingStatus =
   | "PENDING"
   | "ACCEPTED"
-  | "REJECTED"
   | "IN_PROGRESS"
   | "COMPLETED"
   | "CANCELLED";
+
+export type RecentBooking = {
+  id: string;
+  bookingDate: string;
+  status: BookingStatus;
+  price: string | number;
+  service: {
+    id: string;
+    name: string;
+    price: string | number;
+  };
+  technician?: {
+    id: string;
+    name: string;
+  } | null;
+};
 
 export type CustomerBooking = {
   id: string;

@@ -1,21 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { CalendarDays, CheckCircle2, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, Clock, CheckCircle2 } from "lucide-react";
-
-import { useCreateBooking } from "@/hooks";
-import {
-  generateAvailableTimes,
-  getDayName,
-  getUniqueAvailability,
-  formatTime,
-  type AvailabilitySlot,
-} from "@/lib/availability";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCreateBooking } from "@/hooks";
+import {
+  type AvailabilitySlot,
+  formatTime,
+  generateAvailableTimes,
+  getUniqueAvailability,
+} from "@/lib/availability";
 
 type BookingFormProps = {
   serviceId: string;
@@ -55,11 +52,7 @@ export default function BookingForm({
 
   const uniqueSlots = getUniqueAvailability(availabilitySlots);
 
-  const availableDays = new Set(
-    uniqueSlots.map((slot) => slot.dayOfWeek),
-  );
-
-  const selectedDay = getDayName(bookingDate);
+  const availableDays = new Set(uniqueSlots.map((slot) => slot.dayOfWeek));
 
   const availableTimes = generateAvailableTimes(
     bookingDate,
@@ -100,9 +93,7 @@ export default function BookingForm({
       router.push("/dashboard/customer/bookings");
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to create booking.",
+        error instanceof Error ? error.message : "Failed to create booking.",
       );
     }
   }
@@ -112,9 +103,7 @@ export default function BookingForm({
       {/* Weekly availability */}
       <section className="space-y-4 rounded-xl border p-5">
         <div>
-          <h2 className="text-lg font-semibold">
-            Technician Availability
-          </h2>
+          <h2 className="text-lg font-semibold">Technician Availability</h2>
 
           <p className="text-sm text-muted-foreground">
             Weekly working schedule
@@ -123,9 +112,7 @@ export default function BookingForm({
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {DAYS.map((day) => {
-            const slots = uniqueSlots.filter(
-              (slot) => slot.dayOfWeek === day,
-            );
+            const slots = uniqueSlots.filter((slot) => slot.dayOfWeek === day);
 
             const available = availableDays.has(day);
 
@@ -154,8 +141,7 @@ export default function BookingForm({
                       key={`${slot.dayOfWeek}-${slot.startTime}-${slot.endTime}`}
                       className="mt-2 text-xs text-muted-foreground"
                     >
-                      {formatTime(slot.startTime)} –{" "}
-                      {formatTime(slot.endTime)}
+                      {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
                     </p>
                   ))
                 ) : (
@@ -172,9 +158,7 @@ export default function BookingForm({
       {/* Booking date and time */}
       <section className="space-y-5 rounded-xl border p-5">
         <div>
-          <h2 className="text-lg font-semibold">
-            Select Date & Time
-          </h2>
+          <h2 className="text-lg font-semibold">Select Date & Time</h2>
 
           <p className="text-sm text-muted-foreground">
             Choose your preferred booking schedule.
@@ -196,9 +180,7 @@ export default function BookingForm({
             type="date"
             min={minDate}
             value={bookingDate}
-            onChange={(event) =>
-              handleDateChange(event.target.value)
-            }
+            onChange={(event) => handleDateChange(event.target.value)}
             disabled={isPending}
           />
         </div>
@@ -240,9 +222,7 @@ export default function BookingForm({
         {/* Selected schedule */}
         {bookingDate && bookingTime && (
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-            <p className="text-sm font-medium">
-              Selected Schedule
-            </p>
+            <p className="text-sm font-medium">Selected Schedule</p>
 
             <p className="mt-1 text-sm text-muted-foreground">
               {bookingDate} at {formatTime(bookingTime)}
@@ -269,8 +249,8 @@ export default function BookingForm({
         </Button>
 
         <p className="text-center text-xs text-muted-foreground">
-          Your booking will remain pending until the technician
-          accepts it. You can pay after acceptance.
+          Your booking will remain pending until the technician accepts it. You
+          can pay after acceptance.
         </p>
       </section>
     </div>

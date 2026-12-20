@@ -1,6 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { getAllCategory } from "@/api";
 import { getMyRecentBookings } from "@/api/booking.api";
-import { useQuery } from "@tanstack/react-query";
 
 export function useGetCategory() {
   return useQuery({

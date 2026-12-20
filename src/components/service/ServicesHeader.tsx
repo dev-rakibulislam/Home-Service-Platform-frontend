@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 
 interface ServicesHeaderProps {

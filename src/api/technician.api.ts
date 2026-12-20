@@ -1,6 +1,23 @@
 import apiClient from "@/lib/apiClient";
 
 const t = "/technician";
+
+export type AvailableTechnician = {
+  id: string;
+  userName: string | null;
+  bio: string;
+  skills: string[];
+  experienceYears: number;
+  hourlyRate: string | number;
+  status: "ACTIVE" | "PENDING" | "INACTIVE";
+  avgRating: string | number | null;
+  user: {
+    name: string;
+    email: string;
+    address: string | null;
+  };
+};
+
 export function getAvailableTechnicians() {
   return apiClient(`${t}`);
 }
@@ -59,8 +76,7 @@ export function deleteAvailability(id: string) {
   });
 }
 
-
-  export type BookingStatus =
+export type BookingStatus =
   | "PENDING"
   | "ACCEPTED"
   | "IN_PROGRESS"
@@ -99,7 +115,6 @@ export type TechnicianBooking = {
     updatedAt: string;
   };
 };
-
 
 export type UpdateBookingPayload = {
   status: BookingStatus;
